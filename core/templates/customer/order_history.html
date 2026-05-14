@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}My Orders | Cozy Bites{% endblock %}
+
+{% block content %}
+<h1 class="display-6 fw-bold mb-4">Order History</h1>
+<div class="row">
+    {% for order in orders %}
+    <div class="col-md-6">
+        <div class="order-card">
+            <div class="order-header">
+                <strong>Order #{{ order.id }}</strong>
+                <span class="order-status badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}warning text-dark{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+            <div><i class="fas fa-rupee-sign"></i> Total: ₹{{ order.total_amount }}</div>
+            <div><strong>Payment:</strong> {{ order.get_payment_method_display }}
+                {% if order.payment_status == 'paid' %}
+                    <span class="badge bg-success">Paid</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+            </div>
+            <div class="text-muted small">Placed: {{ order.created_at|date:"d M Y, h:i A" }}</div>
+            <div class="mt-2">
+                <i class="fas fa-map-marker-alt"></i> {{ order.delivery_address|truncatechars:50 }}
+            </div>
+            <div class="delivery-badge mt-2">
+                <i class="fas fa-clock"></i> Est. delivery: {{ order.estimated_delivery_time|date:"h:i A" }}
+            </div>
+            <button class="btn btn-sm btn-outline-secondary mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#items{{ order.id }}">
+                View items
+            </button>
+            <div class="collapse mt-2" id="items{{ order.id }}">
+                <ul class="list-group">
+                    {% for item in order.items.all %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        {{ item.food_item.name }} x {{ item.quantity }}
+                        <span>₹{{ item.price }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+        <p>No orders yet.</p>
+        <a href="{% url 'menu' %}" class="btn btn-primary">Order Now</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

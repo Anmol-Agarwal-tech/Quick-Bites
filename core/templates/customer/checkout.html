@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Checkout | Cozy Bites{% endblock %}
+
+{% block content %}
+<h1 class="display-6 fw-bold mb-4">Checkout</h1>
+<div class="row">
+    <div class="col-md-7">
+        <div class="summary-card">
+            <div class="summary-title">Delivery Address</div>
+            <form method="post" id="checkoutForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <textarea name="address" rows="3" class="form-control" placeholder="House/Flat No., Street, Landmark, City, Pincode" required></textarea>
+                </div>
+                
+                <div class="summary-title mt-4">Payment Method</div>
+                <div class="mb-3">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
+                        <label class="form-check-label" for="cod">
+                            <i class="fas fa-money-bill-wave"></i> Cash on Delivery
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="payment_method" id="card" value="card">
+                        <label class="form-check-label" for="card">
+                            <i class="fas fa-credit-card"></i> Credit/Debit Card
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="payment_method" id="upi" value="upi">
+                        <label class="form-check-label" for="upi">
+                            <i class="fas fa-mobile-alt"></i> UPI (Google Pay, PhonePe, etc.)
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Simulated card details (demo only) -->
+                <div id="cardDetails" style="display: none;" class="mb-3">
+                    <div class="alert alert-info">
+                        <small>Demo Mode: No actual payment will be charged. Clicking "Place Order" will simulate a successful payment.</small>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" class="form-control" placeholder="Card Number (demo: 4242 4242 4242 4242)" value="4242 4242 4242 4242">
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <input type="text" class="form-control" placeholder="MM/YY" value="12/28">
+                        </div>
+                        <div class="col-6">
+                            <input type="text" class="form-control" placeholder="CVV" value="123">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Simulated UPI details -->
+                <div id="upiDetails" style="display: none;" class="mb-3">
+                    <div class="alert alert-info">
+                        <small>Demo Mode: No actual payment will be charged. Enter any UPI ID to simulate.</small>
+                    </div>
+                    <input type="text" class="form-control" placeholder="UPI ID (e.g., username@okhdfcbank)" value="demo@okhdfcbank">
+                </div>
+                
+                <div class="alert alert-warning d-flex align-items-center mt-3">
+                    <i class="fas fa-motorcycle me-2"></i>
+                    Your order will be delivered in <strong>10 minutes</strong> after confirmation.
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2">Place Order</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="summary-card">
+            <div class="summary-title">Order Summary</div>
+            <ul class="list-group list-group-flush mb-3">
+                {% for item in cart_items %}
+                <li class="list-group-item d-flex justify-content-between">
+                    {{ item.food_item.name }} x {{ item.quantity }}
+                    <span>₹{{ item.total_price }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="summary-total d-flex justify-content-between">
+                <span>Total</span>
+                <span>₹{{ total }}</span>
+            </div>
+            <div class="delivery-badge mt-3">
+                <i class="fas fa-clock"></i> 10 min delivery
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const codRadio = document.getElementById('cod');
+    const cardRadio = document.getElementById('card');
+    const upiRadio = document.getElementById('upi');
+    const cardDetails = document.getElementById('cardDetails');
+    const upiDetails = document.getElementById('upiDetails');
+    
+    function togglePaymentDetails() {
+        if (cardRadio.checked) {
+            cardDetails.style.display = 'block';
+            upiDetails.style.display = 'none';
+        } else if (upiRadio.checked) {
+            cardDetails.style.display = 'none';
+            upiDetails.style.display = 'block';
+        } else {
+            cardDetails.style.display = 'none';
+            upiDetails.style.display = 'none';
+        }
+    }
+    
+    cardRadio.addEventListener('change', togglePaymentDetails);
+    upiRadio.addEventListener('change', togglePaymentDetails);
+    codRadio.addEventListener('change', togglePaymentDetails);
+    
+    togglePaymentDetails();
+</script>
+{% endblock %}

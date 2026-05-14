@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Order Details{% endblock %}
+
+{% block content %}
+<h2>Order #{{ order.id }}</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Order Information</div>
+            <div class="card-body">
+                <p><strong>Customer:</strong> {{ order.user.username }}</p>
+                <p><strong>Restaurant:</strong> {{ order.restaurant.name }}</p>
+                <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+                <p><strong>Total:</strong> ₹{{ order.total_amount }}</p>
+                <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Items</div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for item in order.items.all %}
+                    <li class="list-group-item">{{ item.food_item.name }} x {{ item.quantity }} = ₹{{ item.price }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

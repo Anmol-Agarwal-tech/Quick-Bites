@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Manage Menu{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Menu Items - {{ restaurant.name }}</h2>
+    <a href="{% url 'add_food' %}" class="btn btn-success"><i class="fas fa-plus"></i> Add New Item</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" width="50" height="50" class="rounded">
+                    {% else %}
+                    <i class="fas fa-image fa-2x text-secondary"></i>
+                    {% endif %}
+                </td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.category.name|default:"-" }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>{% if item.is_available %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}</td>
+                <td>
+                    <a href="{% url 'edit_food' item.id %}" class="btn btn-sm btn-primary">Edit</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center">No food items added yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

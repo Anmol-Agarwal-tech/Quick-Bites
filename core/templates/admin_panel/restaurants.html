@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Manage Restaurants - Admin{% endblock %}
+
+{% block content %}
+<h2>All Restaurants</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Owner</th>
+                <th>Address</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for restaurant in restaurants %}
+            <tr>
+                <td>{{ restaurant.id }}</td>
+                <td>{{ restaurant.name }}</td>
+                <td>{{ restaurant.owner.username }}</td>
+                <td>{{ restaurant.address|truncatewords:10 }}</td>
+                <td>{% if restaurant.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Pending</span>{% endif %}</td>
+                <td>
+                    <a href="{% url 'toggle_restaurant' restaurant.id %}" class="btn btn-sm btn-warning">
+                        {% if restaurant.is_active %}Deactivate{% else %}Activate{% endif %}
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">No restaurants found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
